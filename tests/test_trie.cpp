@@ -219,6 +219,27 @@ TEST_CASE("Test " TRIE_NAME " (not unique)") {
     REQUIRE_THROWS_AS(func(), const xcdat::exception&);
 }
 
+TEST_CASE("Test " TRIE_NAME " (leaf matching)") {
+    const trie_type binary(std::vector<std::string>{"ab", "c", std::string("z\0w", 3)});
+    REQUIRE(binary.bin_mode());
+    CHECK_FALSE(binary.lookup(std::string("c\0\0w", 4)).has_value());
+    CHECK_FALSE(binary.make_prefix_iterator("a").next());
+    CHECK_FALSE(binary.make_predictive_iterator("abc").next());
+
+    const trie_type trie(std::vector<std::string>{"abc", "xyz"});
+    CHECK_FALSE(trie.make_predictive_iterator("abcdef").next());
+    CHECK_FALSE(trie.make_prefix_iterator("ab").next());
+    CHECK(trie.make_predictive_iterator("ab").next());
+    CHECK(trie.make_prefix_iterator("abcdef").next());
+
+    const trie_type one(std::vector<std::string>{"a"});
+    CHECK_FALSE(one.make_prefix_iterator("c").next());
+    CHECK(one.make_prefix_iterator("abc").next());
+
+    const trie_type empty_key(std::vector<std::string>{"", "a"});
+    CHECK(empty_key.make_prefix_iterator("").next());
+}
+
 TEST_CASE("Test " TRIE_NAME " (real)") {
     auto keys = xcdat::test::to_unique_vec(load_strings("keys.txt"));
     auto others = xcdat::test::extract_keys(keys);

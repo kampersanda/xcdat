@@ -337,17 +337,10 @@ class trie {
 
         if (itr->is_beg) {
             itr->is_beg = false;
-            if (m_terms[itr->m_npos]) {
+            if (!m_bcvec.is_leaf(itr->m_npos) && m_terms[itr->m_npos]) {
                 itr->m_id = npos_to_id(itr->m_npos);
                 return true;
             }
-        }
-
-        if (bin_mode() and itr->m_kpos == itr->m_key.size()) {
-            // Is the key terminated at an inner term?
-            itr->is_end = true;
-            itr->m_id = num_keys();
-            return false;
         }
 
         while (!m_bcvec.is_leaf(itr->m_npos)) {
@@ -403,11 +396,12 @@ class trie {
                     if (tpos == 0) {
                         return false;
                     }
-                    if (!m_tvec.prefix_match(get_suffix(itr->m_key, kpos), tpos)) {
+                    const auto rest = get_suffix(itr->m_key, kpos);
+                    m_tvec.decode(tpos, [&](char c) { itr->m_decoded.push_back(c); });
+                    if (itr->m_decoded.compare(kpos, rest.size(), rest) != 0) {
                         return false;
                     }
                     itr->m_id = npos_to_id(npos);
-                    m_tvec.decode(tpos, [&](char c) { itr->m_decoded.push_back(c); });
                     return true;
                 }
 
