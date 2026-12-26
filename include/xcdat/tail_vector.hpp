@@ -137,8 +137,8 @@ class tail_vector {
     }
 
     inline bool match(std::string_view key, std::uint64_t tpos) const {
-        if (key.size() == 0) {
-            return tpos == 0;
+        if (key.empty() || tpos == 0) {
+            return key.empty() && tpos == 0;
         }
 
         std::uint64_t kpos = 0;
@@ -190,7 +190,7 @@ class tail_vector {
                 }
                 tpos += 1;
             } while (kpos < key.size());
-            return kpos;
+            return std::nullopt;
         } else {
             do {
                 if (!m_chars[tpos]) {
@@ -202,6 +202,9 @@ class tail_vector {
                 kpos += 1;
                 tpos += 1;
             } while (kpos < key.size());
+            if (m_chars[tpos]) {
+                return std::nullopt;
+            }
             return kpos;
         }
     }
